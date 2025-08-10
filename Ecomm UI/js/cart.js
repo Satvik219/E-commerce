@@ -1,82 +1,72 @@
-let cart=JSON.parse(localStorage.getItem("cart")) || [];
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
 
-function loadCart()
-{
-    let cartItems=document.getElementById("cart-items");
-    let totalAmount=0;
-    cartItems.innerHTML="";
+function loadCart() {
+    let cartItems = document.getElementById("cart-items");
+    let totalAmount = 0;
+    cartItems.innerHTML = "";
 
-    cart.forEach((item,index) => {
-        let itemTotal=item.price+item.quantity;
-        totalAmount+=itemTotal;
+    cart.forEach((item, index) => {
+        let itemTotal = item.price * item.quantity;
+        totalAmount += itemTotal;
 
-        cartItems.innerHTML+=`
+        cartItems.innerHTML += `
         <tr>
-            <td><img src="${item.imageURL}" width=
-            "50"></td>
+            <td><img src="${item.imageURL}" width="50"></td>
             <td>${item.name}</td>
             <td>${item.price}</td>
             <td>
-                       <button class="btn btn-sm btn-secondary" onclick="changeQuantity(${index},1)">+</button>
-                       ${item.quantity}
-                       <button class="btn btn-sm btn-secondary" onclick="changeQuantity(${index},-1)">-</button>
+                <button class="btn btn-sm btn-secondary" onclick="changeQuantity(${index}, 1)">+</button>
+                ${item.quantity}
+                <button class="btn btn-sm btn-secondary" onclick="changeQuantity(${index}, -1)">-</button>
             </td>
             <td>₹ ${itemTotal}</td>
             <td><button class="btn btn-sm btn-danger" onclick="removeFromCart(${index})">X</button></td>
-
         </tr>
         `;
     });
-    document.getElementById("total-amount").innerText=totalAmount;
+
+    document.getElementById("total-amount").innerText = totalAmount;
 }
-function changeQuantity(index,change){
-    let cart=JSON.parse(localStorage.getItem("cart"))|| [];
-    cart[index].quantity+=change;
-    if(cart[index].quantity<=0){
-        cart.splice(index,1);
+
+function changeQuantity(index, change) {
+    cart[index].quantity += change;
+    if (cart[index].quantity <= 0) {
+        cart.splice(index, 1);
     }
-    localStorage.setItem("cart",JSON.stringify(cart));
+    localStorage.setItem("cart", JSON.stringify(cart));
     loadCart();
     updateCartCounter();
 }
 
-function addtoCart(id,name,price,imageURL)
-{
-    console.log("Adding products to cart:",id,name,price,imageURL);
-    price=parseFloat(price);
-    let itemIndex=cart.findIndex((item)=>{
-        item.id===id;
-    })
-    if(itemIndex!==-1){
-        cart[itemIndex].quantity+=1;
-    }
-    else{
+function addtoCart(id, name, price, imageURL) {
+    console.log("Adding products to cart:", id, name, price, imageURL);
+    price = parseFloat(price);
+    let itemIndex = cart.findIndex(item => item.id === id);
+    if (itemIndex !== -1) {
+        cart[itemIndex].quantity += 1;
+    } else {
         cart.push({
-            id: id,
-            name: name,
-            price:price,
-            imageURL:imageURL,
-            quantity:1
-        })
+            id, name, price, imageURL, quantity: 1
+        });
     }
-    localStorage.setItem("cart",JSON.stringify(cart));
+    localStorage.setItem("cart", JSON.stringify(cart));
     updateCartCounter();
 }
 
-function updateCartCounter(){
-    
-    let cart= JSON.parse(localStorage.getItem("cart"))||[];
-    document.querySelector(".cart-badge").innerText=cart.length;;
-    
+function updateCartCounter() {
+    document.querySelector(".cart-badge").innerText = cart.length;
 }
 
-function removeFromCart(index){
-  
-    let cart= JSON.parse(localStorage.getItem("cart"))||[];
-    cart.splice(index,1);
-    localStorage.setItem("cart",JSON.stringify(cart));
+function removeFromCart(index) {
+    cart.splice(index, 1);
+    localStorage.setItem("cart", JSON.stringify(cart));
     loadCart();
     updateCartCounter();
 }
-loadCart();
-document.addEventListener("DOMContentLoaded",loadCart);
+
+
+function checkout(){
+     window.location.href = "payment.html";
+}
+
+document.addEventListener("DOMContentLoaded", loadCart);
